@@ -93,3 +93,5 @@ lib/
 3. Arabic OCR phase 2 + accuracy testing on real Arabic documents.
 4. Test on real devices (especially the ML Kit scanner flow and low-end phones).
 5. App icon/branding polish, store listing (Arabic + English ASO), closed test with ~20 users.
+
+<!-- ci trigger -->
