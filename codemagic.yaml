@@ -1,0 +1,46 @@
+# My Scanar — Codemagic build (alternative to GitHub Actions)
+# Prepared 2026-11-28: GitHub Actions could not be enabled on
+# ALNASR107/my-scanar (Enable Actions returns 404, tried from phone
+# and desktop browsers). This file is the Codemagic equivalent of
+# .github/workflows/build.yml — same steps, same debug APK output.
+# It is NOT yet pushed to GitHub. To use it:
+#   1. Jony signs in to codemagic.io with GitHub and adds ALNASR107/my-scanar
+#   2. Muse pushes this file to the repo root, then starts the build in Codemagic
+# Free tier (checked 2026-11-28): 500 macOS M2 build minutes/month, 1 parallel
+# build, single user — a debug APK build (~10-20 min) fits comfortably.
+# No signing is configured here: this produces an unsigned debug APK for testing only.
+workflows:
+  flutter-android-debug:
+    name: My Scanar Android (debug APK)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      # Matches the Flutter version the code was verified with locally (3.50.1).
+      # If Codemagic does not list 3.50.1, change this one line to `stable`.
+      flutter: 3.50.1
+      java: 17
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Restore binary files (icons)
+        script: sh scripts/restore_binaries.sh
+      - name: Set up local.properties
+        script: echo "flutter.sdk=$HOME/programs/flutter" > "$CM_BUILD_DIR/android/local.properties"
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Analyze
+        script: flutter analyze
+      - name: Run tests
+        script: flutter test
+      - name: Build Android debug APK
+        script: flutter build apk --debug
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+    cache:
+      cache_paths:
+        - ~/.pub-cache
